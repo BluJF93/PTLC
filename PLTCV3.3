@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 # CALCULATIONS
 # =========================
 def calculate_values(current_date, lead_time, parts_per_month,
-                     hrs_per_part, total_regrinds, current_regrind):
+                    hrs_per_part, total_regrinds, current_regrind):
 
     regrinds_left = total_regrinds - current_regrind
     cutting_hours_per_regrind = 21.45
@@ -32,7 +32,7 @@ def get_warning(end_of_life, arrival_date):
 
 
 # =========================
-# SESSION STATE (LIBRARY)
+# SESSION STATE
 # =========================
 if "cutters" not in st.session_state:
     st.session_state.cutters = []
@@ -42,30 +42,18 @@ if "selected" not in st.session_state:
 
 
 # =========================
-# UI HEADER
+# UI
 # =========================
-st.title("Phoenix Tool Library (Mobile App)")
+st.title("Phoenix Tool Library")
 
-st.markdown("---")
-
-# =========================
-# ADD CUTTER FORM
-# =========================
 st.subheader("Add Cutter")
 
 with st.form("add_form"):
     serial = st.text_input("Serial Number")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        date = st.date_input("Current Date")
-        parts = st.number_input("Parts / Month", value=200)
-
-    with col2:
-        lead = st.number_input("Lead Time (weeks)", value=8)
-        hours = st.number_input("Cutting Hours / Part", value=0.33)
-
+    date = st.date_input("Current Date")
+    lead = st.number_input("Lead Time (weeks)", value=8)
+    parts = st.number_input("Parts / Month", value=200)
+    hours = st.number_input("Cutting Hours / Part", value=0.33)
     total_re = st.number_input("Regrinds Total", value=30)
     current_re = st.number_input("Current Regrind", value=27)
 
@@ -81,16 +69,10 @@ with st.form("add_form"):
             "total_re": int(total_re),
             "current_re": int(current_re)
         }
-
         st.session_state.cutters.append(cutter)
-        st.success(f"{serial} saved ✅")
+        st.success(f"{serial} saved")
 
 
-st.markdown("---")
-
-# =========================
-# CUTTER LIST (LIBRARY)
-# =========================
 st.subheader("Cutter Library")
 
 for i, cutter in enumerate(st.session_state.cutters):
@@ -98,36 +80,28 @@ for i, cutter in enumerate(st.session_state.cutters):
         st.session_state.selected = i
 
 
-# =========================
-# CUTTER DETAIL VIEW
-# =========================
 if st.session_state.selected is not None:
-
     cutter = st.session_state.cutters[st.session_state.selected]
 
-    st.markdown("---")
     st.subheader(f"Cutter {cutter['serial']}")
 
-    st.write("**Stored Data:**")
     st.write(f"Date: {cutter['date']}")
-    st.write(f"Lead Time: {cutter['lead']} weeks")
-    st.write(f"Parts/Month: {cutter['parts']}")
-    st.write(f"Hours/Part: {cutter['hours']}")
-    st.write(f"Total Regrinds: {cutter['total_re']}")
-    st.write(f"Current Regrind: {cutter['current_re']}")
+    st.write(f"Lead Time: {cutter['lead']}")
+    st.write(f"Parts: {cutter['parts']}")
+    st.write(f"Hours per part: {cutter['hours']}")
+    st.write(f"Total regrinds: {cutter['total_re']}")
+    st.write(f"Current regrind: {cutter['current_re']}")
 
     if st.button("Calculate Tool Life"):
-
-        regrinds_left, life_weeks, end_of_life, arrival_date = calculate_values(
+        r, w, eol, arr = calculate_values(
             cutter["date"], cutter["lead"], cutter["parts"],
             cutter["hours"], cutter["total_re"], cutter["current_re"]
         )
 
-        warning = get_warning(end_of_life, arrival_date)
+        warning = get_warning(eol, arr)
 
-        st.markdown("### Results")
-        st.write(f"Regrinds Left: {regrinds_left}")
-        st.write(f"Life Remaining: {round(life_weeks, 1)} weeks")
-        st.write(f"End of Life: {end_of_life.strftime('%d/%m/%Y')}")
-        st.write(f"Arrival Date: {arrival_date.strftime('%d/%m/%Y')}")
+        st.write(f"Regrinds Left: {r}")
+        st.write(f"Life Remaining: {round(w,1)} weeks")
+        st.write(f"End of Life: {eol.strftime('%d/%m/%Y')}")
+        st.write(f"Arrival Date: {arr.strftime('%d/%m/%Y')}")
         st.write(f"Status: {warning}")
